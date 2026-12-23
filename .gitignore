@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+x-demo/
+*.log
+# This room's calibration, written by the server
+room-layout.json
+room-layout.json.*
