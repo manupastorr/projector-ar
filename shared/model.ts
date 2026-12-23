@@ -72,7 +72,8 @@ export interface Settings {
   bpm: number;
   sensitivity: number;
 }
-export type MicStatus = 'off' | 'pending' | 'live' | 'error';
+/** `absent`: this page may never use a mic, because it was not opened on localhost. */
+export type MicStatus = 'off' | 'absent' | 'pending' | 'live' | 'error';
 export interface StudioState extends Settings {
   /** Goes up by one per splash; clients react to the change. */
   splashId: number;

@@ -53,7 +53,7 @@ export const starryWall: EffectFactory = () => {
       drops.push({ x: aspect * (0.25 + Math.random() * 0.5), y: -0.05, v: 0.15 });
       untilNext = 4.5 + Math.random() * 2;
     }
-    if (lastSplash !== null && f.splashId !== lastSplash) {
+    if (lastSplash !== null && f.splashId > lastSplash) {
       drops.push({ x: aspect * (0.35 + Math.random() * 0.3), y: 0.02, v: 1.1 });
       untilNext = 5;
     }

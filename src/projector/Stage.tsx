@@ -76,7 +76,7 @@ export function Stage({ client, engine, sound, size }: { client: StudioClient; e
       const surfaces = shownSurfaces(client.snapshot);
       const stops = stopsOf({ surfaces, stage: sizeRef.current });
       sound.update({
-        on: SCENES[s.scene].id === 'nubes' && s.playing && !s.blackout && !s.calibration,
+        on: SCENES[s.scene].id === 'nubes' && s.playing && !s.blackout && !s.calibration && !document.hidden,
         volume: s.volume, t: clock.t, bpm: s.bpm, beats: engine.frame.beats, music: s.audioMode === 'demo',
         sinceSplash: clock.sinceSplash, walk: stops.length ? walkAt(stops, clock.t, sizeRef.current) : null,
       });

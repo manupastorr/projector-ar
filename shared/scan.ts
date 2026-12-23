@@ -38,9 +38,12 @@ export function parseScan(raw: unknown): Scan {
   throw new Error('Unknown scan step');
 }
 
-/** Surfaces after a scan. New walls go to the back, so they never cover furniture; the rest goes on top. */
-export const mergeScan = (layout: Layout, surfaces: Surface[], keepOld: boolean): Surface[] => [
-  ...surfaces.filter((s) => s.role === 'wall'),
-  ...(keepOld ? layout.surfaces : []),
-  ...surfaces.filter((s) => s.role !== 'wall'),
-];
+/** Surfaces after a scan. New walls cover old walls but stay behind the other old shapes; the rest goes on top. */
+export function mergeScan(layout: Layout, surfaces: Surface[], keepOld: boolean): Surface[] {
+  const old = keepOld ? layout.surfaces : [];
+  const behind = old.findLastIndex((s) => s.role === 'wall') + 1;
+  return [
+    ...old.slice(0, behind), ...surfaces.filter((s) => s.role === 'wall'),
+    ...old.slice(behind), ...surfaces.filter((s) => s.role !== 'wall'),
+  ];
+}

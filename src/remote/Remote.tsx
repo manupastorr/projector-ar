@@ -17,8 +17,9 @@ export default function Remote() {
   const link = !connected ? 'Reconnecting…' : peers.projectors ? 'Connected' : 'No projector open';
   const patch = (p: Extract<Parameters<typeof client.dispatch>[0], { type: 'patch' }>['patch']) => client.dispatch({ type: 'patch', patch: p });
   const micHint = {
-    live: 'Listening on the Mac', pending: 'Allow the microphone on the Mac', off: 'Open the projector page on the Mac',
-    error: 'The Mac has no mic access. Demo beat is playing.',
+    live: 'Listening on the Mac', pending: 'On the Mac: allow the microphone, or click once on the projector page.', off: 'Open the projector page on the Mac',
+    absent: `Demo beat is playing. For live music, open localhost:${location.port || 80}/projector on the Mac.`,
+    error: 'Demo beat is playing: the Mac blocks the microphone. Allow it next to the address bar there.',
   }[state.micStatus];
 
   const soundBlocked = peers.views.length > 0 && peers.views.every((v) => v.soundBlocked);

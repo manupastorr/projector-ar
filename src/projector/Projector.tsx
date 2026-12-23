@@ -17,6 +17,7 @@ engine.onMicStatus = (status) => client.reportMic(status);
 client.onAudio = (frame) => engine.receive(frame);
 const sound = new NubesSound();
 sound.onBlocked = (blocked) => { client.soundBlocked = blocked; client.reportView(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) sound.hush(); });
 const INPUT_KEY = 'projector-ar.audio-input';
 
 const SHARE_MS = 33;

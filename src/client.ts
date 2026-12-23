@@ -42,6 +42,8 @@ export class StudioClient {
   private undoStack: Layout[] = [];
   /** The scan this phone is running, sent again after a lost connection. */
   private myScan: Scan | null = null;
+  /** Our scan ended while the server could not hear it. */
+  private endOwed = false;
   private scanTimer = 0;
 
   constructor(private readonly role: 'projector' | 'remote') {
@@ -130,7 +132,9 @@ export class StudioClient {
         const mine = this.snapshot.layout;
         // Edits made while the server was away are newer than its copy: keep and upload them.
         const keepMine = this.role === 'projector' && mine.updatedAt > msg.layout.updatedAt;
-        this.set({ connected: true, state: msg.state, peers: msg.peers, layout: keepMine ? mine : msg.layout, scan: this.myScan ?? msg.scan });
+        this.set({ connected: true, state: msg.state, peers: msg.peers, layout: keepMine ? mine : msg.layout, scan: this.endOwed ? null : this.myScan ?? msg.scan });
+        if (this.endOwed && msg.scan) this.send({ type: 'scan', scan: null });
+        this.endOwed = false;
         if (this.myScan) this.send({ type: 'scan', scan: this.myScan });
         if (keepMine) this.persist();
         else this.store();
@@ -183,6 +187,7 @@ export class StudioClient {
   setScan(scan: Scan | null) {
     this.myScan = scan;
     this.set({ scan });
+    this.endOwed = scan === null && !this.snapshot.connected;
     if (scan === null) {
       clearTimeout(this.scanTimer);
       this.scanTimer = 0;

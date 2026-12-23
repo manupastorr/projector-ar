@@ -25,7 +25,7 @@ export class AudioEngine {
   private phase = 0;
   private heard: AudioFrame | null = null;
   private heardAt = -Infinity;
-  private updatedAt = -Infinity;
+  private drawnAt = -Infinity;
   private ctx: AudioContext | null = null;
   private analyser: AnalyserNode | null = null;
   private stream: MediaStream | null = null;
@@ -45,9 +45,12 @@ export class AudioEngine {
   async startMic(deviceId?: string) {
     this.stopMic();
     const session = this.session;
+    if (!navigator.mediaDevices) {
+      this.setStatus('absent');
+      return;
+    }
     this.setStatus('pending');
     try {
-      if (!navigator.mediaDevices) throw new Error('Microphone needs http://localhost or https');
       const stream = await navigator.mediaDevices.getUserMedia({
         // Voice processing would flatten the music we want to measure.
         audio: {
@@ -69,14 +72,29 @@ export class AudioEngine {
       stream.getAudioTracks()[0]?.addEventListener('ended', () => {
         if (session === this.session) { this.stopMic(); this.setStatus('error'); }
       });
+      // The browser may hold the audio engine back until a click; until then nothing is heard.
+      const report = () => {
+        if (session === this.session && this.ctx?.state === 'running' && this.micStatus !== 'live') this.setStatus('live');
+      };
+      this.ctx.onstatechange = report;
       void this.ctx.resume();
-      this.setStatus('live');
+      report();
     } catch (err) {
       if (session !== this.session) return;
       console.warn('Microphone unavailable:', err);
       this.stopMic();
       this.setStatus('error');
+      void this.retryWhenAllowed(deviceId);
     }
+  }
+
+  /** Starts by itself once the user allows the mic after all. */
+  private async retryWhenAllowed(deviceId?: string) {
+    const session = this.session;
+    const permission = await navigator.permissions?.query({ name: 'microphone' as PermissionName }).catch(() => null);
+    permission?.addEventListener('change', () => {
+      if (session === this.session && permission.state === 'granted') void this.startMic(deviceId);
+    });
   }
 
   stopMic() {
@@ -100,17 +118,21 @@ export class AudioEngine {
 
   /** Keeps listening while the page draws nothing: a hidden tab, or a blackout. */
   keepUp(dt: number, s: Pick<Settings, 'audioMode' | 'bpm' | 'sensitivity'>) {
-    if (performance.now() - this.updatedAt > 90) this.update(dt, s);
+    if (performance.now() - this.drawnAt > 90) this.step(Math.min(dt, 0.1), s);
   }
 
-  update(dt: number, s: Pick<Settings, 'audioMode' | 'bpm' | 'sensitivity'>): AudioFrame {
+  /** Once per drawn frame. */
+  update(dt: number, s: Pick<Settings, 'audioMode' | 'bpm' | 'sensitivity'>) {
+    this.drawnAt = performance.now();
+    this.step(dt, s);
+  }
+
+  private step(dt: number, s: Pick<Settings, 'audioMode' | 'bpm' | 'sensitivity'>) {
     const gain = gainOf(s.sensitivity);
-    this.updatedAt = performance.now();
     // Without a working mic the show keeps moving on the demo beat.
     if (s.audioMode === 'mic' && this.analyser && this.ctx?.state === 'running') this.readMic(this.analyser, dt, gain);
     else if (s.audioMode === 'mic' && this.heard && performance.now() - this.heardAt < 1000) this.follow(this.heard, dt);
     else this.simulate(dt, s.bpm, gain);
-    return this.frame;
   }
 
   private follow(heard: AudioFrame, dt: number) {

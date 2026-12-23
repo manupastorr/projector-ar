@@ -61,7 +61,7 @@ export function stopsOf({ surfaces, stage }: Pick<Room, 'surfaces' | 'stage'>): 
   }
   return shown.sort((a, b) => ORDER[a.role] - ORDER[b.role] || a.index - b.index)
     .map((s) => {
-      const [u, v] = { wall: [0.5, 0.86], drawer: [0.8, 0.8], furniture: [0.5, 0.62], spotlight: [0.5, 0.72] }[s.role];
+      const [u, v] = { wall: [0.5, 0.86], drawer: [0.75, 0.8], furniture: [0.5, 0.62], spotlight: [0.5, 0.72] }[s.role];
       return { id: s.id, at: pointOn(s, stage, u, v), act: ACTS[s.role] };
     });
 }

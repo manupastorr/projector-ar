@@ -71,9 +71,11 @@ export class NubesSound {
     if (this.last?.on && this.ctx?.state === 'suspended') void this.ctx.resume();
   }
 
-  close() {
-    void this.ctx?.close();
-    this.ctx = this.last = null;
+  /** For a hidden tab: it draws no frames, so nothing else would turn the wind off. */
+  hush() {
+    if (!this.last) return;
+    this.update({ ...this.last, on: false });
+    setTimeout(() => { if (document.hidden) void this.ctx?.suspend(); }, 1500);
   }
 
   private envelope(at: number, attack: number, length: number, peak: number, echo: boolean) {

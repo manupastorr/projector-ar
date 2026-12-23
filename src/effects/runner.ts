@@ -66,7 +66,8 @@ export class ShowClock {
   get sinceSplash() { return this.t - this.splashAt; }
 
   tick(dt: number, playing: boolean, splashId: number) {
-    if (this.lastSplash !== null && splashId !== this.lastSplash) {
+    // The count starts at 0 again when the server restarts; only a rise is a splash.
+    if (this.lastSplash !== null && splashId > this.lastSplash) {
       this.burst = 1;
       this.splashAt = this.t;
     }

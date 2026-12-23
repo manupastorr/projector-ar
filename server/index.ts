@@ -142,7 +142,7 @@ function setScan(next: Scan | null, owner: WebSocket | null = null) {
 /** One live projector mic is enough for the room to count as live. */
 function refreshMic() {
   const all = [...clients.values()].map((c) => c.mic);
-  const micStatus = (['live', 'pending', 'error'] as const).find((s) => all.includes(s)) ?? 'off';
+  const micStatus = (['live', 'pending', 'error', 'absent'] as const).find((s) => all.includes(s)) ?? 'off';
   if (micStatus !== state.micStatus) setState({ ...state, micStatus });
 }
 
@@ -195,7 +195,7 @@ function handle(ws: WebSocket, client: Client, where: string, msg: ClientMessage
       setState(reduce(state, msg.action));
       break;
     case 'mic':
-      if (client.role === 'projector' && ['off', 'pending', 'live', 'error'].includes(msg.status)) {
+      if (client.role === 'projector' && ['off', 'absent', 'pending', 'live', 'error'].includes(msg.status)) {
         client.mic = msg.status;
         refreshMic();
       }

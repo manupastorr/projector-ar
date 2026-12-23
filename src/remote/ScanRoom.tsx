@@ -367,6 +367,7 @@ export function ScanRoom({ client, snap, onClose }: { client: StudioClient; snap
     </g>
   ));
   const nextPin = pins.findIndex((p) => !p);
+  const lightsOn = snap.state.blackout && <button type="button" className="big" onClick={() => client.dispatch({ type: 'patch', patch: { blackout: false } })}>Turn blackout off</button>;
   const retake = <button type="button" className="big" onClick={() => { setStep('aim'); setMessage(''); setPicture(null); setMaps(null); setZoom(undefined); setMode('pick'); setTaps([]); }}>New photo</button>;
 
   return (
@@ -397,7 +398,9 @@ export function ScanRoom({ client, snap, onClose }: { client: StudioClient; snap
             </label>
           )}
           {!views.length && <p className="notice">No projector page answers. Open or reload it, so you can see the 4 markers.</p>}
-          <p>You should see 4 square markers on the wall. Get all 4 in the photo.</p>
+          {snap.state.blackout
+            ? <><p className="notice">Blackout is on, so the markers are hidden.</p>{lightsOn}</>
+            : <p>You should see 4 square markers on the wall. Get all 4 in the photo.</p>}
           <button type="button" className="big primary" disabled={busy} onClick={() => camera.current?.click()}>Take photo</button>
           <p className="hint">The photo stays on this phone.</p>
         </>
@@ -466,7 +469,7 @@ export function ScanRoom({ client, snap, onClose }: { client: StudioClient; snap
           <div className="card">
             <Switch label="Keep my old shapes" hint={keepOld ? 'New shapes go on top' : 'Saving replaces the old shapes'} checked={keepOld} onChange={setKeepOld} />
             <p className="hint">{snap.state.blackout ? 'Blackout is on, so the wall stays dark.' : `Now on the wall: ${SCENES[snap.state.scene].name}, with thin outlines.`}</p>
-            {snap.state.blackout && <button type="button" className="big" onClick={() => client.dispatch({ type: 'patch', patch: { blackout: false } })}>Turn blackout off</button>}
+            {lightsOn}
           </div>
           <button type="button" className="big primary" disabled={busy || !surfaces.length || !snap.connected} onClick={() => void save()}>Save {surfaces.length || ''} {surfaces.length === 1 ? 'shape' : 'shapes'}</button>
           <div className="row">

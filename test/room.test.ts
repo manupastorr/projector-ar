@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { createDefaultLayout, type Surface } from '../shared/model';
 import { mergeScan } from '../shared/scan';
 import { quadPixels } from '../src/projector/geometry';
+import { ShowClock } from '../src/effects/runner';
 import { STOP_SECONDS, createRoom, pointOn, stopsOf, walkAt, warmthOf } from '../src/effects/room';
 import { project } from '../src/scan/homography';
 
@@ -57,5 +58,14 @@ test('a newly scanned wall goes behind the shapes that were already there', () =
   const layout = { ...createDefaultLayout(), surfaces: [surfaces[5]] };
   const fresh: Surface[] = [surfaces[6], surfaces[0]];
   assert.deepEqual(mergeScan(layout, fresh, true).map((s) => s.id), ['wall', 'chair', 'spot-0']);
+  const full = { ...layout, surfaces: [{ ...surfaces[0], id: 'old-wall' }, surfaces[5]] };
+  assert.deepEqual(mergeScan(full, fresh, true).map((s) => s.id), ['old-wall', 'wall', 'chair', 'spot-0']);
   assert.deepEqual(mergeScan(layout, fresh, false).map((s) => s.id), ['wall', 'spot-0']);
+});
+
+test('only a new splash splashes, not a server restart', () => {
+  const clock = new ShowClock();
+  clock.tick(0.1, true, 5);
+  assert.equal(clock.tick(0.1, true, 0).burst, 0);
+  assert.ok(clock.tick(0.1, true, 1).burst > 0.5);
 });

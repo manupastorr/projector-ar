@@ -224,7 +224,8 @@ export function Inspector(props: {
           ? <Slider label="Tempo" unit=" BPM" min={60} max={180} value={state.bpm} onChange={(bpm) => client.dispatch({ type: 'patch', patch: { bpm } })} />
           : <>
             <p className="hint" data-bad={state.micStatus === 'error' || undefined}>{{
-              live: 'Listening', pending: 'Allow the microphone in the browser prompt', off: 'Starting…',
+              live: 'Listening', pending: 'Allow the microphone in the browser prompt, or click once on this page',
+              absent: `This page may not use a mic. Open localhost:${location.port || 80}/projector on the Mac. Demo beat is playing instead.`, off: 'Starting…',
               error: 'No microphone access. Demo beat is playing instead.',
             }[state.micStatus]}</p>
             <AudioDevices key={state.micStatus} value={inputId} onChange={onInput} />
